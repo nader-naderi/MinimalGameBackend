@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+  <Target Name="LegacyClientDllCopy" BeforeTargets="PreBuildEvent" Condition="&apos;$(OS)&apos; == &apos;Windows_NT&apos; And &apos;$(EnableLegacyClientDllCopy)&apos; == &apos;true&apos;">
     <Exec Command="call CopyDLL.bat" />
   </Target>
 
