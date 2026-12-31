@@ -33,7 +33,7 @@ namespace DataAccessLayer.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred: " + ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred.");
             }
         }
         #endregion
@@ -46,11 +46,11 @@ namespace DataAccessLayer.Controllers
             try
             {
                 var players = await _playerService.GetPlayers();
-                return Ok(players);
+                return players.Success ? Ok(players) : StatusCode(StatusCodes.Status500InternalServerError, players);
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred: " + ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred.");
             }
         }
 
@@ -60,11 +60,11 @@ namespace DataAccessLayer.Controllers
             try
             {
                 var player = await _playerService.GetPlayer(id);
-                return player == null ? NotFound("No Player by this id was found.") : Ok(player);
+                return PlayerResponse(player);
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred: " + ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred.");
             }
         }
 
@@ -92,7 +92,7 @@ namespace DataAccessLayer.Controllers
             try
             {
                 var updatedPlayer = await _playerService.UpdatePlayer(id, newData);
-                return Ok(updatedPlayer);
+                return PlayerResponse(updatedPlayer);
             }
             catch
             {
@@ -101,8 +101,18 @@ namespace DataAccessLayer.Controllers
         }
         #endregion
         
+        private ActionResult PlayerResponse(PlayerGetResponse? response)
+        {
+            if (response == null || (!response.Success && response.ErrorCode == "NotFound."))
+                return NotFound("No Player by this id was found.");
+            if (!response.Success)
+                return StatusCode(StatusCodes.Status500InternalServerError, response);
+            return Ok(response);
+        }
+
         #region Delete
         // TODO: Remove it on publish.
+        [Authorize(Roles = "Admin")]
         [HttpDelete("Delete")]
         public async Task<IActionResult> DeletePlayers()
         {
@@ -113,7 +123,8 @@ namespace DataAccessLayer.Controllers
 
             return Ok(result);
         }
-        [HttpDelete("Delete/id")]
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("Delete/{id:int}")]
         public async Task<ActionResult<PlayerOperationResult>> DeleteAPlayer(int id)
         {
             try

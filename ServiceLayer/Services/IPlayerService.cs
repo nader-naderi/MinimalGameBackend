@@ -84,6 +84,7 @@ namespace ServiceLayer.Services
                     {
                         Success = false,
                         Message = "Player with this id Not Found.",
+                        ErrorCode = "NotFound.",
                     };
                 }
                 else
@@ -102,7 +103,8 @@ namespace ServiceLayer.Services
                 return new PlayerGetResponse
                 {
                     Success = false,
-                    Message = "An error occurred while retrieving the player: " + ex.Message,
+                    Message = "An error occurred while retrieving the player.",
+                    ErrorCode = "PlayerRetrievalError",
                 };
             }
         }
@@ -126,8 +128,8 @@ namespace ServiceLayer.Services
             {
                 return new PlayerListResponse
                 {
-                    Success = true,
-                    Message = "An error occurred while retrieving players: " + ex.Message,
+                    Success = false,
+                    Message = "An error occurred while retrieving players.",
                     ErrorCode = "PlayerRetrievalError",
                     Players = new List<PlayerOutputDto>(),
                 };
@@ -206,7 +208,7 @@ namespace ServiceLayer.Services
         {
             try
             {
-                var existingPlayer = await repository.GetById(playerId) ?? throw new Exception("Player not found");
+                var existingPlayer = await repository.GetById(playerId);
 
                 if (existingPlayer == null)
                 {
@@ -239,7 +241,7 @@ namespace ServiceLayer.Services
                 return new PlayerGetResponse
                 {
                     Success = false,
-                    Message = "An error occurred while updating the player: " + ex.Message,
+                    Message = "An error occurred while updating the player.",
                     ErrorCode = "UpdateError",
                 };
             }

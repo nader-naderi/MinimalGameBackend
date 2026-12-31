@@ -1,0 +1,34 @@
+name: Backend regression tests
+on:
+  push:
+    branches: ['engineering/portfolio-hardening']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '7.0.410'
+      - run: dotnet test Tests/MinimalGameAPI.UnitTests.csproj --filter FullyQualifiedName~PortfolioRegressionTests --logger "trx;LogFileName=portfolio-regression.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-results
+          path: '**/TestResults/*.trx'
+  legacy-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '7.0.410'
+      - run: dotnet test Tests/MinimalGameAPI.UnitTests.csproj --logger "trx;LogFileName=legacy-suite.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-suite-results
+          path: '**/TestResults/*.trx'

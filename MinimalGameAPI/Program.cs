@@ -18,7 +18,7 @@ var config = builder.Configuration;
 var sqlConnection = config.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<GameDbContext>(options => options.UseSqlServer(sqlConnection,
-    x => x.MigrationsAssembly("DataAccessLayer.Data")));
+    x => x.MigrationsAssembly(typeof(GameDbContext).Assembly.GetName().Name)));
 
 // User
 builder.Services.AddScoped<IUserService, UserService>();

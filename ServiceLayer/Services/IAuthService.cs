@@ -56,14 +56,13 @@ namespace ServiceLayer.Services
 
                 string paswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
 
-                if (request.UserRole == string.Empty || request.UserRole == "string" || request.UserRole != "User" || request.UserRole != "Admin")
-                    request.UserRole = "User";
+                // Public registration must never grant administrative privileges.
 
                 UserData newUser = new()
                 {
                     Username = request.UserName,
                     PasswordHash = paswordHash,
-                    Role = request.UserRole,
+                    Role = "User",
                 };
 
                 await _userRepository.AddUserAsync(newUser);
@@ -84,8 +83,7 @@ namespace ServiceLayer.Services
                 {
                     Success = false,
                     Message = "User registeration failed.",
-                    ErrorCode = ex.Message,
-                    InternalErrorException = ex.InnerException.Message,
+                    ErrorCode = "RegistrationError",
                 };
 
                 return failedRegisterationResponse;
